@@ -1,0 +1,46 @@
+---
+description: Стандарты разработки бэкенда на NestJS 11, TypeORM 0.3, PostgreSQL и Swagger
+globs: src/**/*.ts, test/**/*.ts
+alwaysApply: true
+---
+
+# Архитектура и стек проекта
+- **Фреймворк**: NestJS v11 (Express), TypeScript v5.7+ (строгая типизация).
+- **БД и ORM**: PostgreSQL (`pg`), TypeORM v0.3.30.
+- **Валидация и документация**: `class-validator`, `class-transformer`, `@nestjs/swagger` v11.
+- **Тестирование**: Jest v30, Supertest.
+
+## Структура модулей
+Организуй код по доменным модулям (`src/modules/<domain>/`):
+- `<domain>.module.ts`
+- `<domain>.controller.ts`
+- `<domain>.service.ts`
+- `entities/<domain>.entity.ts`
+- `dto/create-<domain>.dto.ts`, `dto/update-<domain>.dto.ts`
+
+## Контроллеры и Swagger
+- Контроллеры должны быть «тонкими»: никакой бизнес-логики или прямых запросов к БД, только валидация входных данных и вызов сервисов.
+- Всегда добавляй декораторы `@ApiTags()`, `@ApiOperation()` и `@ApiResponse()` из `@nestjs/swagger` для каждого эндпоинта.
+- Используй явные HTTP-статусы (`@HttpCode(HttpStatus.OK)` и т.д.) и встроенные пайпы (`ParseUUIDPipe`, `ParseIntPipe`).
+
+## DTO и Валидация
+- Все входящие тела запросов, query- и route-параметры должны быть описаны через классы DTO.
+- Комбинируй декораторы `class-validator` (`@IsString()`, `@IsUUID()`, `@IsOptional()`) с `@ApiProperty()` или `@ApiPropertyOptional()` из `@nestjs/swagger`.
+- Для DTO обновления используй `PartialType` из `@nestjs/swagger` (не из `@nestjs/mapped-types`, чтобы не терять метаданные Swagger).
+- Используй `@Type(() => Number)` из `class-transformer` для числовых полей в query-параметрах.
+
+## TypeORM (v0.3+) и PostgreSQL
+- **Запрещено** использовать устаревшие методы TypeORM v0.2 (`findOne(id)`, `findByIds()`, `getRepository()`).
+- Используй современный синтаксис: `findOneBy({ id })`, `findBy({ id: In(ids) })`, `findOne({ where: { ... }, relations: { ... } })`.
+- Внедряй репозитории только через `@InjectRepository(Entity) private readonly repo: Repository<Entity>`.
+- Для сложных операций изменения данных в нескольких таблицах используй `DataSource.transaction()` или `QueryRunner`.
+- Избегай проблемы N+1: для сложных выборок используй `QueryBuilder` с явными `leftJoinAndSelect`.
+- Никогда не возвращай сущности БД напрямую, если в них есть чувствительные данные (например, `passwordHash`). Используй `@Exclude()` + `ClassSerializerInterceptor` или маппинг в Response DTO.
+
+## Обработка ошибок и конфигурация
+- Выбрасывай стандартные HTTP-исключения NestJS (`NotFoundException`, `BadRequestException`, `ConflictException`) в сервисах, не оборачивай их в `try/catch` без необходимости.
+- Переменные окружения получай строго через `ConfigService` из `@nestjs/config`, не обращайся к `process.env` напрямую внутри сервисов и контроллеров.
+
+## Стиль кода и тесты
+- Соблюдай правила ESLint 9 и Prettier, настроенные в проекте. Избегай `any`, используй `unknown` или строгие интерфейсы.
+- Для новых сервисов пиши unit-тесты (`*.spec.ts`) с мокированием репозиториев TypeORM.
