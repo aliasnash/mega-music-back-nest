@@ -4,11 +4,16 @@ import { AuthModule } from './auth/auth.module';
 import { ContentModule } from './content/content.module';
 import { PlaylistModule } from './playlists/playlist.module';
 import { CategoryModule } from './categories/category.module';
+import { AdminModule } from './admin/admin.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import storageConfig from './config/storage.config';
 
 @Module({
     imports: [
-        ConfigModule.forRoot({ isGlobal: true }),
+        ConfigModule.forRoot({
+            isGlobal: true,
+            load: [storageConfig],
+        }),
         TypeOrmModule.forRootAsync({
             imports: [ConfigModule],
             inject: [ConfigService],
@@ -28,6 +33,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         ContentModule,
         PlaylistModule,
         CategoryModule,
+        AdminModule,
     ],
 })
 export class AppModule {}

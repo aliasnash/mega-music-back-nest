@@ -30,7 +30,7 @@ export class Content {
     @Column({ name: 'expired_date', type: 'timestamp', nullable: true })
     expiredDate: Date | null;
 
-    @Column({ name: 'active', type: 'boolean', default: true })
+    @Column({ name: 'active', type: 'boolean', default: false })
     active: boolean;
 
     @ManyToOne(() => Category, (category) => category.contents, {

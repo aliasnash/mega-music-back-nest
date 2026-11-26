@@ -35,6 +35,8 @@ async function bootstrap() {
         .addTag('Playlists', 'Плейлисты и подборки')
         .addTag('Favorites', 'Избранные треки')
         .addTag('Category', 'Категории')
+        .addTag('Admin / Content', 'Админка: управление контентом и файлами')
+        .addTag('Admin / Tops', 'Админка: топы и системные плейлисты')
         .build();
     const document = SwaggerModule.createDocument(app, swaggerConfig);
     SwaggerModule.setup('api-docs', app, document, {
